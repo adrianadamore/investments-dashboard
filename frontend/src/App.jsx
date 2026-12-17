@@ -121,6 +121,20 @@ export default function App() {
     }
   }
 
+  async function handleClearInvestments() {
+    setError('');
+    try {
+      const res = await fetch(`${API_BASE}/investments/clear`, {
+        method: 'POST',
+      });
+      if (!res.ok) throw new Error('Erro ao iniciar nova simulação.');
+
+      await Promise.all([loadSummary(), loadInvestments(activeFilter)]);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   return (
     <main className="dashboard">
       <header className="header">
@@ -236,6 +250,13 @@ export default function App() {
             className="filter-btn btn-reset"
           >
             Restaurar original
+          </button>
+          <button
+            type="button"
+            onClick={handleClearInvestments}
+            className="filter-btn btn-reset"
+          >
+            Nova simulação
           </button>
         </form>
       </section>

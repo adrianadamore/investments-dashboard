@@ -74,6 +74,13 @@ public class InvestmentController {
         return getInvestments(null);
     }
 
+    @PostMapping("/investments/clear")
+    public List<Investment> clearInvestments() {
+        investments.clear();
+        idGenerator.set(1);
+        return List.of();
+    }
+
     @GetMapping("/summary")
     public Map<String, Object> getSummary() {
         List<Investment> updated = getInvestments(null);
