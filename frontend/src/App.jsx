@@ -12,6 +12,7 @@ function formatCurrency(value) {
 }
 
 export default function App() {
+  const [selic, setSelic] = useState(null);
   const [investments, setInvestments] = useState([]);
   const [summary, setSummary] = useState(null);
   const [activeFilter, setActiveFilter] = useState('Todos');
@@ -19,6 +20,10 @@ export default function App() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    fetch("http://localhost:8080/api/rates/selic")
+  .then((res) => res.json())
+  .then((data) => setSelic(data))
+  .catch((err) => console.error("Erro ao buscar Selic:", err));
     async function loadSummary() {
       try {
         const res = await fetch(`${API_BASE}/summary`);
@@ -82,6 +87,11 @@ export default function App() {
             <span className="card-label">Ativos na carteira</span>
             <strong className="card-value">{summary.assetCount}</strong>
           </article>
+          <article className="card">
+            <h3>Taxa Selic</h3>
+            <p>{selic ? `${selic.selicAnnual}% a.a.` : "Carregando..."}</p>
+            <small>{selic ? `Fonte: ${selic.source}` : ""}</small>
+            </article>
         </section>
       )}
 
