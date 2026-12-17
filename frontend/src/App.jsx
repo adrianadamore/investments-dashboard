@@ -147,9 +147,9 @@ export default function App() {
               {summary.averageProfitability.toFixed(2).replace('.', ',')}% a.a.
             </strong>
           </article>
-          <article className="card">
-            <span className="card-label">Ativos na carteira</span>
-            <strong className="card-value">{summary.assetCount}</strong>
+          <article className="cardativo">
+            <span className="card-labelativo">Ativos na carteira</span>
+            <strong className="card-valueativo">{summary.assetCount}</strong>
           </article>
           <article className="card">
             <h3>Taxa Selic</h3>
@@ -158,21 +158,14 @@ export default function App() {
           </article>
         </section>
       )}
-      <section className="card" aria-label="Simular novo ativo" style={{ marginBottom: '1.5rem' }}>
-        <h2 style={{ marginTop: 0, fontSize: '1.1rem' }}>Simular novo ativo</h2>
-        <form
-          onSubmit={handleAddInvestment}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-            gap: '0.75rem',
-            alignItems: 'end',
-          }}
-        >
-          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+      <section className="card simulator-section" aria-label="Simular novo ativo">
+        <h2 className="simulator-title">Simular novo ativo</h2>
+        <form onSubmit={handleAddInvestment} className="simulator-form">
+          <label className="form-field">
             Ativo (ex: VALE3)
             <input
               type="text"
+              className="form-input"
               required
               placeholder="Ex: VALE3 ou Tesouro Selic"
               value={form.name}
@@ -180,9 +173,10 @@ export default function App() {
             />
           </label>
 
-          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+          <label className="form-field">
             Classe
             <select
+              className="form-select"
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value })}
             >
@@ -192,10 +186,11 @@ export default function App() {
             </select>
           </label>
 
-          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+          <label className="form-field">
             Valor (R$)
             <input
               type="number"
+              className="form-input"
               step="0.01"
               min="0"
               required
@@ -205,10 +200,11 @@ export default function App() {
             />
           </label>
 
-          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+          <label className="form-field">
             Rentabilidade estimada (%)
             <input
               type="number"
+              className="form-input"
               step="0.01"
               required
               placeholder="10.50"
@@ -217,9 +213,10 @@ export default function App() {
             />
           </label>
 
-          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+          <label className="form-field">
             Risco
             <select
+              className="form-select"
               value={form.riskProfile}
               onChange={(e) => setForm({ ...form, riskProfile: e.target.value })}
             >
@@ -229,13 +226,14 @@ export default function App() {
             </select>
           </label>
 
-          <button type="submit" disabled={submitting} className="filter-btn active">
+          <button type="submit" disabled={submitting} className="filter-btn active btn-submit">
             {submitting ? 'Adicionando...' : 'Simular na carteira'}
           </button>
+
           <button
             type="button"
             onClick={handleResetInvestments}
-            className="filter-btn"
+            className="filter-btn btn-reset"
           >
             Restaurar original
           </button>

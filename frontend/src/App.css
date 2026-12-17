@@ -4,8 +4,8 @@
   --text: #111827;
   --muted: #4b5563;
   --border: #e5e7eb;
-  --accent: #ec7000;
-  --accent-dark: #c75d00;
+  --accent: #ec0095;
+  --accent-dark: #ec0095;
   --success: #047857;
 }
 
@@ -29,6 +29,7 @@ body {
 .header h1 {
   margin: 0;
   font-size: 1.75rem;
+  color: #111827;
 }
 
 .subtitle {
@@ -38,9 +39,10 @@ body {
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
   gap: 1rem;
   margin-bottom: 1.75rem;
+  margin-top: 20px;
 }
 
 .card {
@@ -56,6 +58,31 @@ body {
   gap: 0.4rem;
 }
 
+.cardativo {
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.card-labelativo {
+  font-size: 0.875rem;
+  color: var(--muted);
+
+}
+
+.card-valueativo {
+  font-size: 40px;
+  margin-top: 20px;
+
+}
+
 .card input,
 .card select {
   width: 100%;
@@ -69,7 +96,7 @@ body {
 }
 
 .card-value {
-  font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+  font-size: clamp(1.1rem, 2.2vw, 1rem);
   overflow-wrap: break-word;
 }
 
@@ -186,4 +213,46 @@ tbody tr:last-child td {
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+}
+
+.simulator-section {
+  margin-bottom: 1.5rem;
+}
+
+.simulator-title {
+  margin-top: 0;
+  font-size: 1.1rem;
+  color: #1f2937;
+}
+
+.simulator-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background-color: #b6b6b6;
+  border: 2px solid;
+  border-radius: 12px;
+  text-align: center;
+  color: #111827;
+  font-weight: bold;
+}
+
+.btn-submit,
+.btn-reset {
+  width: 100%;
+  font-weight: bold;
 }
