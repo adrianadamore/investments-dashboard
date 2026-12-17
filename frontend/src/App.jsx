@@ -18,50 +18,114 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState('Todos');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    name: '', // nome
+    type: 'Renda Fixa', // classe pre seleionada
+    amount: '', // valor em reais
+    profitability: '', // rentabilidade esperada
+    riskProfile: 'Baixo',
+  });
+  const [submitting, setSubmitting] = useState(false); // trava formulário quando o site carrega e o Post começa
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/rates/selic")
-  .then((res) => res.json())
-  .then((data) => setSelic(data))
-  .catch((err) => console.error("Erro ao buscar Selic:", err));
-    async function loadSummary() {
-      try {
-        const res = await fetch(`${API_BASE}/summary`);
-        if (!res.ok) throw new Error('Falha ao carregar o resumo da carteira.');
-        const data = await res.json();
-        setSummary(data);
-      } catch (err) {
-        setError(err.message);
-      }
-    }
+    fetch(`${API_BASE}/rates/selic`)
+      .then((res) => res.json())
+      .then((data) => setSelic(data))
+      .catch((err) => console.error('Erro ao buscar Selic:', err));
     loadSummary();
   }, []);
 
   useEffect(() => {
-    async function loadInvestments() {
-      setLoading(true);
-      setError('');
-      try {
-        const query = activeFilter === 'Todos' ? '' : `?type=${encodeURIComponent(activeFilter)}`;
-        const res = await fetch(`${API_BASE}/investments${query}`);
-        if (!res.ok) throw new Error('Falha ao carregar os investimentos.');
-        const data = await res.json();
-        setInvestments(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadInvestments();
+    loadInvestments(activeFilter);
   }, [activeFilter]);
+
+
+  // FUNÇÔES ASSÌNCRONAS: permite usar o await para esperar a resposta sem travar o navegador todo
+  async function loadSummary() {
+    try {
+      const res = await fetch(`${API_BASE}/summary`);
+      if (!res.ok) throw new Error('Falha ao carregar o resumo da carteira.');
+      const data = await res.json();
+      setSummary(data);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function loadInvestments(filter = activeFilter) {
+    setLoading(true);
+    setError('');
+    try {
+      const query = filter === 'Todos' ? '' : `?type=${encodeURIComponent(filter)}`;
+      const res = await fetch(`${API_BASE}/investments${query}`);
+      if (!res.ok) throw new Error('Falha ao carregar os investimentos.');
+      const data = await res.json();
+      setInvestments(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleAddInvestment(e) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError('');
+
+    try {
+      const res = await fetch(`${API_BASE}/investments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          type: form.type,
+          amount: parseFloat(form.amount),
+          profitability: parseFloat(form.profitability),
+          riskProfile: form.riskProfile,
+        }),
+      });
+
+      if (!res.ok) throw new Error('Erro ao adicionar ativo.');
+
+      // limpa o formulário
+      setForm({
+        name: '',
+        type: 'Renda Fixa',
+        amount: '',
+        profitability: '',
+        riskProfile: 'Baixo',
+      });
+
+      // atualiza os cards e a tabela com o novo ativo!
+      await Promise.all([loadSummary(), loadInvestments(activeFilter)]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResetInvestments() {
+    setError('');
+    try {
+      const res = await fetch(`${API_BASE}/investments/reset`, {
+        method: 'POST',
+      });
+      if (!res.ok) throw new Error('Erro ao restaurar a simulação original.');
+
+      // Recarrega os cards de resumo e a tabela
+      await Promise.all([loadSummary(), loadInvestments(activeFilter)]);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   return (
     <main className="dashboard">
       <header className="header">
         <div>
           <h1>Carteira de Investimentos</h1>
-          <p className="subtitle">Visão consolidada em tempo real via API Java/Spring Boot</p>
         </div>
       </header>
 
@@ -91,9 +155,92 @@ export default function App() {
             <h3>Taxa Selic</h3>
             <p>{selic ? `${selic.selicAnnual}% a.a.` : "Carregando..."}</p>
             <small>{selic ? `Fonte: ${selic.source}` : ""}</small>
-            </article>
+          </article>
         </section>
       )}
+      <section className="card" aria-label="Simular novo ativo" style={{ marginBottom: '1.5rem' }}>
+        <h2 style={{ marginTop: 0, fontSize: '1.1rem' }}>Simular novo ativo</h2>
+        <form
+          onSubmit={handleAddInvestment}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            gap: '0.75rem',
+            alignItems: 'end',
+          }}
+        >
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            Ativo (ex: VALE3)
+            <input
+              type="text"
+              required
+              placeholder="Ex: VALE3 ou Tesouro Selic"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </label>
+
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            Classe
+            <select
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value })}
+            >
+              <option value="Renda Fixa">Renda Fixa</option>
+              <option value="Ações">Ações</option>
+              <option value="FIIs">FIIs</option>
+            </select>
+          </label>
+
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            Valor (R$)
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              required
+              placeholder="1000.00"
+              value={form.amount}
+              onChange={(e) => setForm({ ...form, amount: e.target.value })}
+            />
+          </label>
+
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            Rentabilidade estimada (%)
+            <input
+              type="number"
+              step="0.01"
+              required
+              placeholder="10.50"
+              value={form.profitability}
+              onChange={(e) => setForm({ ...form, profitability: e.target.value })}
+            />
+          </label>
+
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            Risco
+            <select
+              value={form.riskProfile}
+              onChange={(e) => setForm({ ...form, riskProfile: e.target.value })}
+            >
+              <option value="Baixo">Baixo</option>
+              <option value="Médio">Médio</option>
+              <option value="Alto">Alto</option>
+            </select>
+          </label>
+
+          <button type="submit" disabled={submitting} className="filter-btn active">
+            {submitting ? 'Adicionando...' : 'Simular na carteira'}
+          </button>
+          <button
+            type="button"
+            onClick={handleResetInvestments}
+            className="filter-btn"
+          >
+            Restaurar original
+          </button>
+        </form>
+      </section>
 
       <section aria-label="Lista de ativos">
         <div className="filters" role="group" aria-label="Filtrar por tipo de ativo">

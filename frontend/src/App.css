@@ -44,6 +44,9 @@ body {
 }
 
 .card {
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: break-word;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -53,13 +56,21 @@ body {
   gap: 0.4rem;
 }
 
+.card input,
+.card select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 .card-label {
   font-size: 0.875rem;
   color: var(--muted);
 }
 
 .card-value {
-  font-size: 1.5rem;
+  font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+  overflow-wrap: break-word;
 }
 
 .highlight {
