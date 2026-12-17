@@ -1,7 +1,7 @@
 <img width="1857" height="866" alt="image" src="https://github.com/user-attachments/assets/d2ff3155-b03c-4152-a645-7167c99e53de" />
 
 
-# Dashboard de Carteira de Investimentos
+# Carteira de Investimentos
 
 Aplicação **full-stack** desenvolvida para acompanhamento e simulação de carteira de investimentos em tempo real, integrando um back-end em **Java (Spring Boot)** com um front-end em **React (Vite)**.
 
@@ -54,6 +54,10 @@ cd frontend
 npm install
 npm run dev
 Acede ao endereço exibido no terminal (por padrão http://localhost:5173).
+
+## Melhorias futuras
+
+- **Dashboard gráfico de faturamento e investimentos:** visualização interativa (gráficos de pizza/rosca para alocação por classe e linha/barra para evolução patrimonial e faturamento ao longo do tempo).
 
 👩‍💻 Autora
 Desenvolvido por Adriana Valentina D'Amore.
